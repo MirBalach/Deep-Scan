@@ -326,7 +326,8 @@ class URLPredictor:
             'adobe.com', 'oracle.com', 'ibm.com', 'zoom.com', 'dropbox.com',
             'box.com', 'wetransfer.com', 'sendspace.com', 'mediafire.com',
             'mega.nz', 'onedrive.com', 'boxcloud.com', 'scribd.com', 'slideshare.net',
-            'snapchat.com', 'foodpanda.pk', 'foodpanda.com', 'forms.gle', 'docs.google.com'
+            'snapchat.com', 'foodpanda.pk', 'foodpanda.com', 'forms.gle', 'docs.google.com',
+            'uefa.com', 'fifa.com', 'olympics.com'
         }
         self.top_domains.update(aux_trusted)
         
@@ -539,10 +540,11 @@ class URLPredictor:
                     if not is_official:
                         return True, brand, f"Domain '{domain}' segment '{segment}' contains brand '{brand}' but is not an official '{brand}' domain."
 
-            # 2. Check for typosquatting (edit distance of segment is 1 or 2)
+            # 2. Check for typosquatting (edit distance of segment is 1 or 2; for short 4-letter brands, use dist 1)
             for brand, officials in self.brands.items():
                 dist = get_edit_distance(segment, brand)
-                if 0 < dist <= 2:
+                max_dist = 1 if len(brand) <= 4 else 2
+                if 0 < dist <= max_dist:
                     is_official = False
                     for official in officials:
                         if domain == official or domain.endswith('.' + official):
